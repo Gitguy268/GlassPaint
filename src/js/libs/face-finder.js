@@ -165,9 +165,9 @@ export function blurFaces(source, faces, w, h, strength) {
 		ctx.save();
 		ctx.beginPath();
 		ctx.ellipse(cx * sx, cy * sy, rx * sx, ry * sy, 0, 0, Math.PI * 2);
-		ctx.globalCompositeOperation = 'destination-out';
-		ctx.fill();
 		ctx.clip();
+		ctx.globalCompositeOperation = 'destination-out';
+		ctx.fillRect(0, 0, w, h);
 		ctx.globalCompositeOperation = 'lighter';
 		ctx.drawImage(small, x * sx, y * sy, width * sx, height * sy);
 		ctx.restore();

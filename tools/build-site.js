@@ -13,6 +13,7 @@ fs.mkdirSync(target, {recursive: true});
 for (const item of ['index.html', 'dist', 'images']) {
 	fs.cpSync(path.join(root, item), path.join(target, item), {recursive: true});
 }
+fs.copyFileSync(path.join(root, 'src/js/models/YUNET-LICENSE.txt'), path.join(target, 'dist', 'YUNET-LICENSE.txt'));
 //GIF export loads its worker from this path
 const worker = 'src/js/libs/gifjs/gif.worker.js';
 fs.mkdirSync(path.dirname(path.join(target, worker)), {recursive: true});

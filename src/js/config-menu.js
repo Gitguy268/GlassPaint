@@ -591,6 +591,11 @@ const menuDefinition = [
 				target: 'ai/remove_background.remove_background'
 			},
 			{
+				name: 'Blur Faces',
+				ellipsis: true,
+				target: 'ai/blur_faces.blur_faces'
+			},
+			{
 				name: 'Select Object',
 				target: 'ai/select_object.select_object'
 			},

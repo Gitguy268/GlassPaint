@@ -10,6 +10,7 @@ GlassPaint starts from miniPaint 4.14.3 (commit `a79733e`). Upstream history: ht
 - Theme `auto` (new default) follows the system light/dark setting. `dark`, `light` and `green` remain.
 - Opaque panels under `prefers-reduced-transparency`, no transitions under `prefers-reduced-motion`.
 - AI menu with Remove Background: runs U-2-Netp (5 MB) or IS-Net (179 MB) in the browser, feather and decontaminate sliders, outputs a cut-out and a mask layer as one undo step.
+- AI > Blur Faces: finds faces with YuNet in the browser and blurs them beyond recognition, with a preview and a strength slider.
 - AI > Select Object (tool in the sidebar): click an object to get its mask with SlimSAM, Shift+click adds a point, Alt+click excludes one. Cut the object out to a new layer or pass its bounding box to the selection tool.
 - AI > Upscale 2x: Swin2SR super-resolution, processed in tiles. Up to 1280 px with WebGPU, 768 px with WebAssembly.
 - PSD import (upstream issue #165): open or drop a `.psd` and each layer with pixels becomes an image layer with its name, position, opacity, visibility and blend mode. Uses `ag-psd` (MIT), downloaded only when a PSD is opened. Import only.

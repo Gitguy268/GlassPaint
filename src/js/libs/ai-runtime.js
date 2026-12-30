@@ -105,6 +105,24 @@ class AI_runtime_class {
 	}
 
 	/**
+	 * loads the face detector (once). It is served with the app, so only the runtime can be a large download.
+	 *
+	 * @returns {function} (Float32Array 3x640x640) => Promise of outputs by name
+	 */
+	async load_face_model() {
+		if (!this.models.yunet) {
+			this.show_progress('Loading model');
+			await this.load_library();
+			//same runtime as Transformers.js, which has no class for this model
+			var ort = await import(/* webpackChunkName: "ai" */ 'onnxruntime-web/webgpu');
+			var url = new URL('./../models/face_detection_yunet_2023mar.onnx', import.meta.url).href;
+			var session = await ort.InferenceSession.create(url, {executionProviders: ['wasm']});
+			this.models.yunet = (input) => session.run({input: new ort.Tensor('float32', input, [1, 3, 640, 640])});
+		}
+		return this.models.yunet;
+	}
+
+	/**
 	 * runs AI task: one at a time, with progress bar and readable errors.
 	 *
 	 * @param {string} title

@@ -128,6 +128,39 @@ test('AI background remover: cut-out, mask layer, undo, and again without networ
 	await context.setOffline(false);
 });
 
+test('AI blur faces: the face changes, the rest does not, one undo step', async ({ page }) => {
+	//NASA portrait of Eileen Collins, public domain
+	await open_file(page, path.join(__dirname, 'fixtures', 'astronaut.jpg'));
+	const pixels = () => page.evaluate(async () => {
+		const layer = window.AppConfig.layer;
+		await layer.link.decode();
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = 256;
+		const ctx = canvas.getContext('2d');
+		ctx.drawImage(layer.link, 0, 0);
+		return Array.from(ctx.getImageData(0, 0, 256, 256).data);
+	});
+	const before = await pixels();
+	await menu(page, 'AI', 'Blur Faces');
+	await expect(page.locator('.alertify-notifier')).toContainText('Faces found: 1', { timeout: 60000 });
+	await ai_finished(page);
+	await page.locator('#popups [data-id="popup_ok"]').click();
+	await expect.poll(async () => (await pixels()).some((v, i) => v != before[i])).toBe(true);
+	const after = await pixels();
+	//largest step between neighbours: the eyes and mouth are gone
+	const detail = (data) => {
+		let most = 0;
+		for (let y = 85; y < 150; y++) for (let x = 110; x < 145; x++) most = Math.max(most, Math.abs(data[(y * 256 + x) * 4] - data[(y * 256 + x + 1) * 4]));
+		return most;
+	};
+	expect(detail(before)).toBeGreaterThan(40);
+	expect(detail(after)).toBeLessThan(15);
+	expect(after.slice(200 * 256 * 4)).toEqual(before.slice(200 * 256 * 4));
+	expect(after.every((v, i) => i % 4 != 3 || v > 252)).toBe(true);
+	await page.keyboard.press('Control+z');
+	await expect.poll(async () => (await pixels()).every((v, i) => v == before[i])).toBe(true);
+});
+
 test('AI select object: click, then cut out to a new layer', async ({ page }) => {
 	await open_file(page, SUBJECT);
 	await menu(page, 'AI', 'Select Object');
